@@ -17,7 +17,7 @@
    Burimi: Xtream Codes (host + përdorues + fjalëkalim) ose link M3U.
    Videoja luhet me AVPlay të televizorit: luan .ts, HLS, MPEG-2, HEVC, MP2… direkt nga ofruesi. */
 "use strict";
-var VERSIONI = "1.9.19";
+var VERSIONI = "1.9.20";
 (function () {   // TV i vjetër pa "gap" te flex (Chromium < 84, p.sh. Samsung 2020): app.css përdor margin në vend të tij
   try {
     var d = document.createElement("div");
@@ -1705,7 +1705,7 @@ function tlfTani() {
     pastaj: e && e.pastaj ? { t: String(e.pastaj.tit || "").slice(0, 120), o: ora(e.pastaj.fil) } : null,
     ekran: F.ekran, fsh: document.hidden ? 1 : 0, kat: katLiveTani(), zeri: tlfZeri(), z_gab: TLF.zeriGab, fav: it && S.fav ? (S.fav[it.k] ? 1 : 0) : 0,
     ls: S.listat.slice(0, 20).map(function (l) { return String(l.emri || "").slice(0, 40); }), la: S.aktive, lg: tlfNgarkon() ? 1 : 0,
-    lgab: TLF.listaGab >= 3 ? 1 : 0
+    lgab: TLF.listaGab >= 3 ? 1 : 0, cil: tlfCilesime()
   };
 }
 function tlfNgarkon() { var f = document.getElementById("fillimi"); return !!(f && !f.classList.contains("fsh")); }
@@ -1969,6 +1969,14 @@ function tlfLuajEp(c) {
   if (S.serTani && S.serTani.it === it) { shfaqEkran("serdet"); luaj(); }
   else { var p = hapSerial(it); if (p && p.then) p.then(luaj); }
 }
+function tlfCilVepro(id) {
+  if (document.hidden || DG || TK || TS || GP || RF) return njofto(T("📱 Mbyll fillimisht dritaren në TV"), 3000);
+  var rows = rreshtatCilGjitha(), r = null;
+  for (var i = 0; i < rows.length; i++) if (rows[i].rid === id) { r = rows[i]; break; }
+  if (!r || !r.f || (r.tk !== "cycle" && r.tk !== "open")) return;
+  if (F.ekran === "forma" && r.tk !== "cycle" && id !== "add_list" && id !== "edit_list") return njofto(T("📱 Mbyll fillimisht formën në TV"), 3000);
+  try { r.f(); } catch (e) { return njofto(T("⚠️ Cilësimi s’u ndryshua"), 3000); }
+}
 function tlfKryej(c) {
   if (c.c === "gjendja") return tlfGjendja(true);
   if (c.c === "epg") return tlfEpg(c.k);
@@ -1994,6 +2002,8 @@ function tlfKryej(c) {
     if (DG) mbyllDialog(null);
     if (TK || TS) return njofto(T("📱 Mbyll fillimisht dritaren në TV"), 3000);
     S.aktive = li; LS.set("aktive", li); ngarkoListen();
+  } else if (c.c === "cilesim") {
+    tlfCilVepro(c.id);
   } else if (F.ekran === "forma" || !S.burim) {
     return njofto(T("📱 Zgjidh fillimisht një listë në TV"), 3000);
   } else if (c.c === "luaj") {
@@ -2486,45 +2496,45 @@ function kerko(q) {
 function rreshtatCilGjitha() {
   var l = S.listat[S.aktive] || {};
   var rr = [
-    { grup: "listat", t: T("📺 ID e këtij TV"), v: idPajisjes(), d: T("Çelësi: ") + celesiPajisjes() + T(" · jepja administratorit"), f: function () { njofto(T("Duke pyetur panelin…")); pyetPanelin(); setTimeout(vizatoCil, 3000); } },
-    { grup: "listat", t: T("📋 Lista aktive"), v: (l.paneli ? "🔒 " : "") + (l.emri || "—"), f: zgjidhListen },
+    { grup: "listat", rid: "tv_id", tk: "read", t: T("📺 ID e këtij TV"), v: idPajisjes(), d: T("Çelësi: ") + celesiPajisjes() + T(" · jepja administratorit"), f: function () { njofto(T("Duke pyetur panelin…")); pyetPanelin(); setTimeout(vizatoCil, 3000); } },
+    { grup: "listat", rid: "active_list", tk: "list", t: T("📋 Lista aktive"), v: (l.paneli ? "🔒 " : "") + (l.emri || "—"), f: zgjidhListen },
   ].concat(LEJO_SHTIM ? [
-    { grup: "listat", t: T("➕ Shto listë të re"), f: function () { hapForme(-1); } },
-    { grup: "listat", t: T("✏️ Ndrysho listën aktive"), f: function () { hapForme(S.aktive); } }] : []).concat([
-    { grup: "listat", t: T("🗑️ Fshi listën aktive"), f: fshiListen },
-    { grup: "listat", t: T("🔄 Rifresko kanalet"), f: function () { ngarkoListen(); } },
-    { grup: "listat", t: T("📅 Guida (EPG)"), v: tekstGuida(), d: GX.urls.length ? GX.urls.map(emerEpg).join(", ") + (GX.gabim ? " · ⚠️ " + GX.gabim : "") + T(" · OK: rifresko") : (LEJO_SHTIM ? T("Shto linkun te „Ndrysho listën aktive“ (p.sh. AL)") : T("Guidën e cakton administratori te paneli")),
+    { grup: "listat", rid: "add_list", tk: "open", t: T("➕ Shto listë të re"), f: function () { hapForme(-1); } },
+    { grup: "listat", rid: "edit_list", tk: "open", t: T("✏️ Ndrysho listën aktive"), f: function () { hapForme(S.aktive); } }] : []).concat([
+    { grup: "listat", rid: "delete_list", tk: "open", t: T("🗑️ Fshi listën aktive"), f: fshiListen },
+    { grup: "listat", rid: "refresh_list", tk: "open", t: T("🔄 Rifresko kanalet"), f: function () { ngarkoListen(); } },
+    { grup: "listat", rid: "epg", tk: "open", t: T("📅 Guida (EPG)"), v: tekstGuida(), d: GX.urls.length ? GX.urls.map(emerEpg).join(", ") + (GX.gabim ? " · ⚠️ " + GX.gabim : "") + T(" · OK: rifresko") : (LEJO_SHTIM ? T("Shto linkun te „Ndrysho listën aktive“ (p.sh. AL)") : T("Guidën e cakton administratori te paneli")),
       f: function () { if (!GX.urls.length) return hapForme(S.aktive); njofto(T("Duke shkarkuar guidën…")); nisGuiden(true); vizatoCil(); } },
-    { grup: "live", t: T("🎨 Ngjyra e shiritit të programit"), v: T(ngjyraShirititCil().t), d: T("OK: kalo mes 7 ngjyrave"),
+    { grup: "live", rid: "live_bar_color", tk: "cycle", t: T("🎨 Ngjyra e shiritit të programit"), v: T(ngjyraShirititCil().t), d: T("OK: kalo mes 7 ngjyrave"),
       f: function () { var i = SHIRIT_NGJYRAT.indexOf(ngjyraShirititCil()); CIL.shiritNgjyra = SHIRIT_NGJYRAT[(i + 1) % SHIRIT_NGJYRAT.length].id; ruajCil(); zbatoPamjetLive(true); vizatoCil(); } },
-    { grup: "live", t: T("📏 Trashësia e shiritit të programit"), v: trashesiaShirititCil() + " px", d: T("OK: 5, 8 ose 12 px"),
+    { grup: "live", rid: "live_bar_width", tk: "cycle", t: T("📏 Trashësia e shiritit të programit"), v: trashesiaShirititCil() + " px", d: T("OK: 5, 8 ose 12 px"),
       f: function () { var i = SHIRIT_TRASHESE.indexOf(trashesiaShirititCil()); CIL.shiritTrashesi = SHIRIT_TRASHESE[(i + 1) % SHIRIT_TRASHESE.length]; ruajCil(); zbatoPamjetLive(true); vizatoCil(); } },
-    { grup: "live", t: T("🔎 Madhësia e emrave të kategorive dhe kanaleve"), v: T(madhesiaEmraveLiveCil().t), d: T("OK: normale → të mëdha → shumë të mëdha"),
+    { grup: "live", rid: "live_font_size", tk: "cycle", t: T("🔎 Madhësia e emrave të kategorive dhe kanaleve"), v: T(madhesiaEmraveLiveCil().t), d: T("OK: normale → të mëdha → shumë të mëdha"),
       f: function () { CIL.madhesiaEmraveLive = (madhesiaEmraveLiveCil().id + 1) % MADHESITE_EMRAVE_LIVE.length; ruajCil(); zbatoPamjetLive(true); vizatoCil(); } },
-    { grup: "figura", t: T("🎚️ Formati i kanaleve live"), v: { auto: T("Automatik"), ts: "TS", m3u8: "HLS" }[CIL.formati], d: T("Nëse kanalet ngecin ose s'hapen, provo formatin tjetër"),
+    { grup: "figura", rid: "live_format", tk: "cycle", t: T("🎚️ Formati i kanaleve live"), v: { auto: T("Automatik"), ts: "TS", m3u8: "HLS" }[CIL.formati], d: T("Nëse kanalet ngecin ose s'hapen, provo formatin tjetër"),
       f: function () { CIL.formati = { auto: "ts", ts: "m3u8", m3u8: "auto" }[CIL.formati]; ruajCil(); vizatoCil(); } },
-    { grup: "figura", t: T("🖼️ Formati i figurës"), v: figura(CIL.figura).t, d: T("Për të gjitha kanalet. Për një kanal të vetëm: shtyp ▶ kur je në ekran të plotë"),
+    { grup: "figura", rid: "picture_format", tk: "cycle", t: T("🖼️ Formati i figurës"), v: figura(CIL.figura).t, d: T("Për të gjitha kanalet. Për një kanal të vetëm: shtyp ▶ kur je në ekran të plotë"),
       f: function () { var i = FIGURAT.indexOf(figura(CIL.figura)); CIL.figura = FIGURAT[(i + 1) % FIGURAT.length].id; ruajCil(); vizatoCil(); } },
-    { grup: "figura", t: T("🧪 Testo kutinë e videos"), samsung: 1, v: CIL.kutia ? T("Prova ") + (provaKutiaNr(CIL.kutia) + 1) : T("Standarde"),
+    { grup: "figura", rid: "video_box_test", tk: "open", t: T("🧪 Testo kutinë e videos"), samsung: 1, v: CIL.kutia ? T("Prova ") + (provaKutiaNr(CIL.kutia) + 1) : T("Standarde"),
       d: T("Nëse figura s'del te kutia e vogël (zëri po): provo mënyrat një nga një"), f: testoKutine },
-    { grup: "figura", t: T("📐 Shkalla e videos"), samsung: 1, v: CIL.shkalla == 2 ? "×2" : CIL.shkalla == 1.5 ? "×1.5" : T("Normale"),
+    { grup: "figura", rid: "video_scale", tk: "cycle", t: T("📐 Shkalla e videos"), samsung: 1, v: CIL.shkalla == 2 ? "×2" : CIL.shkalla == 1.5 ? "×1.5" : T("Normale"),
       d: T("VETËM nëse video del gabim ose s'duket (Samsung 4K 2020): provo ×2"),
       f: function () { CIL.shkalla = CIL.shkalla == 1 ? 2 : CIL.shkalla == 2 ? 1.5 : 1; ruajCil(); if (NE_TV && L.luan()) L._rectAV(); vizatoCil();
         njofto(T("📐 Shkalla e videos: ") + (CIL.shkalla == 1 ? T("Normale") : "×" + CIL.shkalla) + T(" · kthehu te Live dhe shiko kutinë"), 4000); } },
-    { grup: "filma", t: T("⏭ Pas mbarimit të filmit"), v: T(PAS_EMRAT[CIL.pasFilmit] || PAS_EMRAT.ndalo),
+    { grup: "filma", rid: "after_movie", tk: "cycle", t: T("⏭ Pas mbarimit të filmit"), v: T(PAS_EMRAT[CIL.pasFilmit] || PAS_EMRAT.ndalo),
       d: T("Ndalo: kthehet te filmat · Filmi tjetër: nis vetë filmin pasardhës të kategorisë · Përsërite: e nis përsëri. Mund ta ndryshosh edhe te faqja e filmit"),
       f: function () { CIL.pasFilmit = pasRendi(CIL.pasFilmit); ruajCil(); vizatoCil(); } },
-    { grup: "njoftime", t: T("⏰ Kujtesat"), v: String(kujtesat().length), d: T("Programet e shënuara me ✓ te guida: kanali hapet vetë kur fillojnë"), f: menaxhoKujtesat },
-    { grup: "njoftime", t: T("🏆 Njoftimet e sportit"), nd: 1, v: ndeshjetNdezur() ? T("Po") : T("Jo"), d: T("Ndeshjet dhe garat e rëndësishme në cep të ekranit, kur e ke kanalin në listë"),
+    { grup: "njoftime", rid: "reminders", tk: "open", t: T("⏰ Kujtesat"), v: String(kujtesat().length), d: T("Programet e shënuara me ✓ te guida: kanali hapet vetë kur fillojnë"), f: menaxhoKujtesat },
+    { grup: "njoftime", rid: "sports_notifications", tk: "cycle", t: T("🏆 Njoftimet e sportit"), nd: 1, v: ndeshjetNdezur() ? T("Po") : T("Jo"), d: T("Ndeshjet dhe garat e rëndësishme në cep të ekranit, kur e ke kanalin në listë"),
       f: function () { LS.set("ndeshjet_njoftim", !ndeshjetNdezur()); if (!ndeshjetNdezur()) mbyllNdeshjen(); vizatoCil(); } },
-    { grup: "filma", t: T("🔞 Kategoritë për të rritur"), v: CIL.fshihTeRritur ? T("Të fshehura") : T("Të dukshme"),
+    { grup: "filma", rid: "adult_categories", tk: "cycle", t: T("🔞 Kategoritë për të rritur"), v: CIL.fshihTeRritur ? T("Të fshehura") : T("Të dukshme"),
       f: function () { CIL.fshihTeRritur = !CIL.fshihTeRritur; ruajCil(); ngarkoListen(); } },
-    { grup: "about", t: T("⬇️ Kontrollo për përditësim"), v: VERSIONI + (versioniKeq() ? " · ⚠️ " + versioniKeq() + T(" s'u hap") : ""), f: kontrolloPerditesim },
-    { grup: "app", t: T("▶️ Kur hapet: nis kanalin e fundit"), v: CIL.nisFundit ? T("Po") : T("Jo"), f: function () { CIL.nisFundit = !CIL.nisFundit; ruajCil(); vizatoCil(); } },
-    { grup: "app", t: "🌐 Gjuha / Language", v: GJ === "en" ? "English" : "Shqip", d: T("Ndryshon gjuhën e aplikacionit (rihapet)"), f: ndryshoGjuhen },
-    { grup: "about", t: T("ℹ️ Rreth aplikacionit"), v: "TMDB", d: T("Përshkrimet, posterat dhe aktorët e filmave vijnë nga TMDB"), f: rrethApp }
+    { grup: "about", rid: "app_update", tk: "open", t: T("⬇️ Kontrollo për përditësim"), v: VERSIONI + (versioniKeq() ? " · ⚠️ " + versioniKeq() + T(" s'u hap") : ""), f: kontrolloPerditesim },
+    { grup: "app", rid: "start_last_channel", tk: "cycle", t: T("▶️ Kur hapet: nis kanalin e fundit"), v: CIL.nisFundit ? T("Po") : T("Jo"), f: function () { CIL.nisFundit = !CIL.nisFundit; ruajCil(); vizatoCil(); } },
+    { grup: "app", rid: "language", tk: "open", t: "🌐 Gjuha / Language", v: GJ === "en" ? "English" : "Shqip", d: T("Ndryshon gjuhën e aplikacionit (rihapet)"), f: ndryshoGjuhen },
+    { grup: "about", rid: "about", tk: "open", t: T("ℹ️ Rreth aplikacionit"), v: "TMDB", d: T("Përshkrimet, posterat dhe aktorët e filmave vijnë nga TMDB"), f: rrethApp }
   ]);
-  if (window.SNOW_ANDROID) rr.splice(rr.length - 1, 0, { grup: "app", t: T("⌨️ Tastiera në ekran"), v: T(TS_EMRAT[LS.get("tastiera", "auto")] || TS_EMRAT.auto), d: T("Nëse tastiera e Android TV mbyllet vetë, zgjidh Snow"),
+  if (window.SNOW_ANDROID) rr.splice(rr.length - 1, 0, { grup: "app", rid: "on_screen_keyboard", tk: "cycle", t: T("⌨️ Tastiera në ekran"), v: T(TS_EMRAT[LS.get("tastiera", "auto")] || TS_EMRAT.auto), d: T("Nëse tastiera e Android TV mbyllet vetë, zgjidh Snow"),
     f: function () { var r = ["auto", "snow", "sistemi"]; LS.set("tastiera", r[(r.indexOf(LS.get("tastiera", "auto")) + 1) % 3]); vizatoCil(); } });
   if (ND.m === "fik") rr = rr.filter(function (r) { return !r.nd; });   // administratori i ka fikur për të gjithë
   // Android (ExoPlayer) s'ka nevojë për rregullimet e AVPlay të Samsung-ut
@@ -2539,6 +2549,19 @@ var CIL_GRUPE = [
   { id: "app", t: "⚙️ Sjellja e aplikacionit", d: "Nisja, gjuha dhe tastiera" },
   { id: "about", t: "ℹ️ Rreth aplikacionit", d: "Versioni, të dhënat dhe përditësimet" }
 ];
+function tlfCilesime() {
+  var rows = [];
+  try { rows = rreshtatCilGjitha(); } catch (e) { rows = []; }
+  return {
+    version: VERSIONI,
+    grupe: CIL_GRUPE.map(function (g) { return { id: g.id, t: g.t, d: g.d }; }),
+    rreshta: rows.filter(function (r) { return !!r.rid; }).map(function (r) {
+      var sensitive = r.rid === "tv_id" || r.rid === "active_list" || r.rid === "epg";
+      return { id: r.rid, grup: r.grup, t: String(r.t || "").slice(0, 140), v: String(r.v == null ? "" : r.v).slice(0, 160),
+        d: sensitive ? "" : String(r.d || "").slice(0, 220), tk: r.tk || "read" };
+    })
+  };
+}
 var CIL_NAV = { kat: "", rootI: 0, poz: {} };
 function cilesimGrupi(id) { for (var i = 0; i < CIL_GRUPE.length; i++) if (CIL_GRUPE[i].id === id) return CIL_GRUPE[i]; return null; }
 function hapCilGrup(id) {
