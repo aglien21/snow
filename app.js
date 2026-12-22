@@ -17,7 +17,7 @@
    Burimi: Xtream Codes (host + përdorues + fjalëkalim) ose link M3U.
    Videoja luhet me AVPlay të televizorit: luan .ts, HLS, MPEG-2, HEVC, MP2… direkt nga ofruesi. */
 "use strict";
-var VERSIONI = "1.9.15";
+var VERSIONI = "1.9.19";
 (function () {   // TV i vjetër pa "gap" te flex (Chromium < 84, p.sh. Samsung 2020): app.css përdor margin në vend të tij
   try {
     var d = document.createElement("div");
@@ -42,7 +42,7 @@ try { if (eSamsung()) document.documentElement.classList.add("samsung"); if (eTv
 // ------------------------------------------------------------------ ruajtja
 var LS = {
   get: function (k, d) { try { var v = localStorage.getItem("mi_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set: function (k, v) { try { localStorage.setItem("mi_" + k, JSON.stringify(v)); } catch (e) {} if (RZ_RE.test("mi_" + k)) rzNdryshoi(); }
+  set: function (k, v) { try { localStorage.setItem("mi_" + k, JSON.stringify(v)); } catch (e) {} if ((k === "pajisja_id" || k === "pajisja_celesi") && window.MI_RUAJ_IDENTITET) { try { window.MI_RUAJ_IDENTITET(); } catch (e2) {} } if (RZ_RE.test("mi_" + k)) rzNdryshoi(); }
 };
 // ⭐ kopja e të preferuarave te paneli: çdo ndryshim merr një numër (rz_rev) dhe dërgohet; kur paneli ka numër më të madh
 // se TV-ja (TV-ja humbi ruajtjen), TV-ja i merr prej andej. Paneli i vjetër (pa "ruajtja_rev") = asgjë s'ndryshon.
@@ -59,7 +59,28 @@ EN["◀ ▶ zgjidh butonin · OK: hape · ▲ / Back: kthehu"] = "◀ ▶ choose
 EN[" · 🔒 HTTPS"] = " · 🔒 HTTPS"; EN["Ora "] = "Time "; EN["Po kontrolloj llogarinë te ofruesi…"] = "Checking the account with the provider…"; EN["TV-ja s'ka internet"] = "The TV has no internet"; EN["Kontrollo Wi-Fi-n ose kabllon e rrjetit."] = "Check the Wi-Fi or the network cable."; EN["Serveri në shtëpi e refuzoi hyrjen"] = "The home server refused the login"; EN["Ofruesi e refuzoi llogarinë"] = "The provider refused the account"; EN["Llogaria është bllokuar ose fjalëkalimi s'pranohet më."] = "The account is blocked or the password is no longer accepted."; EN["Abonimi ka skaduar"] = "The subscription has expired"; EN["Skadoi më "] = "Expired on "; EN["Llogaria është bllokuar nga ofruesi"] = "The account was blocked by the provider"; EN["Llogaria nuk është aktive"] = "The account is not active"; EN["Abonimi është i zënë: "] = "The subscription is busy: "; EN[" nga "] = " of "; EN[" lidhje"] = " connections"; EN["Është i hapur në një pajisje tjetër, ose ofruesi s'e ka liruar ende lidhjen e mëparshme (zakonisht lirohet vetë)."] = "It is open on another device, or the provider has not yet released the previous connection (it usually frees up by itself)."; EN["Llogaria është në rregull, por ky film s'po vjen"] = "The account is fine, but this movie is not coming through"; EN["Llogaria është në rregull, por ky kanal s'po vjen"] = "The account is fine, but this channel is not coming through"; EN["Aktive · "] = "Active · "; EN[" lidhje. Provo një kanal tjetër: nëse s'hapet asnjë, ofruesi po e bllokon përkohësisht ose ka problem në server."] = " connections. Try another channel: if none opens, the provider is blocking it temporarily or has a server problem."; EN["PC-ja në shtëpi s'po përgjigjet"] = "The home PC is not responding"; EN["Serveri i ofruesit s'po përgjigjet"] = "The provider's server is not responding"; EN["Interneti yt punon (paneli u lidh). "] = "Your internet works (the panel connected). "; EN["Problemi është te serveri, jo te TV-ja."] = "The problem is with the server, not the TV."; EN["TV: "] = "TV: "; EN["Serveri s'u përgjigj. Po e provoj nga jashtë (Oracle)…"] = "The server did not answer. Testing it from outside (Oracle)…"; EN["Serveri i ofruesit s'përgjigjet as nga jashtë"] = "The provider's server does not answer from outside either"; EN["U provua edhe nga Oracle"] = "Also tested from Oracle"; EN["adresa s'u gjet"] = "address not found"; EN["porta s'pranon lidhje"] = "port refuses connections"; EN["s'u përgjigj"] = "no answer"; EN["Më shumë gjasa serveri ka rënë: s'është problem i internetit tënd. Prit pak ose njofto ofruesin."] = "Most likely the server is down: it is not your internet. Wait a little or tell the provider."; EN["Linja e shtëpisë s'arrin te serveri i ofruesit"] = "Your home line cannot reach the provider's server"; EN["Nga jashtë serveri punon (u provua nga Oracle). Ose ISP-ja (interneti i shtëpisë) po e bllokon, ose ofruesi ka bllokuar IP-në e shtëpisë. Me internetin e telefonit duhet të punojë."] = "The server works from outside (tested from Oracle). Either your ISP (home internet) is blocking it, or the provider has blocked your home IP. It should work on mobile data."; EN["Serveri punon nga jashtë. Po provoj adresën direkte (IP)…"] = "The server works from outside. Trying the direct address (IP)…"; EN["Interneti i shtëpisë po e bllokon adresën e ofruesit (DNS)"] = "Your home internet is blocking the provider's address (DNS)"; EN["Serveri punon: u arrit nga Oracle dhe nga TV-ja me IP direkte. Zgjidhja: vendos DNS 1.1.1.1 ose 8.8.8.8 te rrjeti i TV-së ose te ruteri."] = "The server works: reached from Oracle and from the TV by direct IP. Fix: set DNS 1.1.1.1 or 8.8.8.8 in the TV's network settings or on the router."; EN["🏠 Kanalet e mia"] = "🏠 My channels"; EN["🎬 Filmat e mi"] = "🎬 My movies"; EN["🎬 Film"] = "🎬 Movie"; EN["🎬 Film nga shtëpia"] = "🎬 Movie from home"; EN["<div class='ndihme'>OK: shiko filmin · Mbaj OK: ⭐<div class='ngjyrat'>"] = "<div class='ndihme'>OK: watch the movie · Hold OK: ⭐<div class='ngjyrat'>"; EN[" · HTTP (HTTPS s'u lidh)"] = " · HTTP (HTTPS did not connect)";
 var EN2 = { "⭐ Të preferuarat u rikthyen nga paneli": "⭐ Favourites restored from the panel", "🎬 Duke ngarkuar filmat…": "🎬 Loading movies…", "🎞️ Duke ngarkuar serialet…": "🎞️ Loading series…", "📺 Duke ngarkuar kanalet…": "📺 Loading channels…",
   "⚠️ Filmat s'u ngarkuan: ": "⚠️ Movies did not load: ", "⚠️ Serialet s'u ngarkuan: ": "⚠️ Series did not load: ", "🎬 Kërko edhe te filmat dhe serialet": "🎬 Search movies and series too",
-  "OK: ngarkoji (lista është e madhe, mund të zgjasë pak)": "OK: load them (big list, may take a moment)", "Duke hapur „": "Opening “" };
+  "OK: ngarkoji (lista është e madhe, mund të zgjasë pak)": "OK: load them (big list, may take a moment)", "Duke hapur „": "Opening “",
+  "🎨 Ngjyra e shiritit të programit": "🎨 Programme bar colour", "📏 Trashësia e shiritit të programit": "📏 Programme bar thickness",
+  "🔎 Madhësia e emrave të kategorive dhe kanaleve": "🔎 Category and channel text size",
+  "OK: kalo mes 7 ngjyrave": "OK: cycle through 7 colours", "OK: 5, 8 ose 12 px": "OK: 5, 8 or 12 px",
+  "OK: normale → të mëdha → shumë të mëdha": "OK: Normal → Large → Extra large",
+  "Blu e çelët (parazgjedhje)": "Light blue (default)", "E bardhë": "White", "E verdhë": "Yellow",
+  "E gjelbër": "Green", "Portokalli": "Orange", "E kuqe": "Red", "Vjollcë": "Purple",
+  "Të mëdha": "Large", "Shumë të mëdha": "Extra large",
+  "⚙️ Cilësimet": "⚙️ Settings", "📋 Listat dhe guida": "📋 Lists and guide",
+  "ID e TV-së, listat aktive, rifreskimi dhe guida e programeve": "TV ID, active lists, refresh and programme guide",
+  "🖼️ Figura dhe video": "🖼️ Picture and video", "Formati i kanalit dhe rregullimet e videos": "Channel format and video adjustments",
+  "📺 Pamja e listës Live": "📺 Live list appearance", "Shiriti i programit dhe madhësia e shkrimit në listë": "Programme bar and text size in the list",
+  "🎬 Filma dhe përmbajtja": "🎬 Movies and content", "Sjellja pas filmit dhe kategoritë për të rritur": "After-movie behavior and adult categories",
+  "🔔 Njoftime dhe kujtesa": "🔔 Notifications and reminders", "Kujtesat e programeve dhe njoftimet sportive": "Programme reminders and sports notifications",
+  "⚙️ Sjellja e aplikacionit": "⚙️ App behavior", "Nisja, gjuha dhe tastiera": "Startup, language and keyboard",
+  "ℹ️ Rreth aplikacionit": "ℹ️ About the app", "Versioni, të dhënat dhe përditësimet": "Version, details and updates",
+  "Zgjidh kategorinë dhe shtyp OK. Back kthehet te skedat.": "Choose a category and press OK. Back returns to the tabs.",
+  "Shtyp Back për t’u kthyer te kategoritë.": "Press Back to return to categories.",
+  "Përditësimet": "Updates", "Për të kërkuar versionin e fundit, zgjidh „Kontrollo për përditësim“ në këtë nënfaqe.": "To check for the latest version, choose ‘Check for update’ on this page.",
+  "Llogaria": "Account", "Statusi": "Status", "Skadon": "Expires", "Lidhje njëkohësisht": "Concurrent connections",
+  "Paneli": "Panel", "Kanale": "Channels", "Telekomanda": "Remote control"
+};
 for (var k2 in EN2) if (EN[k2] === undefined) EN[k2] = EN2[k2];
 function T(s) { return GJ === "en" && EN[s] !== undefined ? EN[s] : s; }
 function perktheNgarkuesin(s) {   // mesazhet e js/ngarkuesi.js (skedar i instaluar, mbetet shqip)
@@ -107,7 +128,46 @@ function kohe(ms) { var s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s
 function b64(s) { if (!s) return ""; try { return decodeURIComponent(escape(atob(s))); } catch (e) { try { return atob(s); } catch (e2) { return s; } } }
 function tani() { return Date.now() / 1000; }
 
-var CIL = { pasFilmit: LS.get("pasFilmit", "ndalo"), figura: LS.get("figura", "auto"), formati: LS.get("formati", "auto"), fshihTeRritur: LS.get("fshihTeRritur", true), nisFundit: LS.get("nisFundit", true), shkalla: LS.get("shkalla", 1), kutia: LS.get("kutia", null) };
+var SHIRIT_NGJYRAT = [
+  { id: "default", ng: "", t: "Blu e çelët (parazgjedhje)" },
+  { id: "white", ng: "#ffffff", t: "E bardhë" },
+  { id: "yellow", ng: "#ffd54f", t: "E verdhë" },
+  { id: "green", ng: "#62d26f", t: "E gjelbër" },
+  { id: "orange", ng: "#ff9f43", t: "Portokalli" },
+  { id: "red", ng: "#ff5b5b", t: "E kuqe" },
+  { id: "purple", ng: "#b388ff", t: "Vjollcë" }
+];
+var SHIRIT_TRASHESE = [5, 8, 12];
+var MADHESITE_EMRAVE_LIVE = [
+  { id: 0, kat: 26, kanal: 28, hKat: 64, hKanal: 76, t: "Normale" },
+  { id: 1, kat: 30, kanal: 32, hKat: 72, hKanal: 84, t: "Të mëdha" },
+  { id: 2, kat: 34, kanal: 36, hKat: 80, hKanal: 92, t: "Shumë të mëdha" }
+];
+var CIL = { pasFilmit: LS.get("pasFilmit", "ndalo"), figura: LS.get("figura", "auto"), formati: LS.get("formati", "auto"), fshihTeRritur: LS.get("fshihTeRritur", true), nisFundit: LS.get("nisFundit", true), shkalla: LS.get("shkalla", 1), kutia: LS.get("kutia", null),
+  shiritNgjyra: LS.get("shiritNgjyra", "default"), shiritTrashesi: LS.get("shiritTrashesi", 5), madhesiaEmraveLive: LS.get("madhesiaEmraveLive", 0) };
+function ngjyraShirititCil() {
+  var id = String(CIL.shiritNgjyra || "default");
+  for (var i = 0; i < SHIRIT_NGJYRAT.length; i++) if (SHIRIT_NGJYRAT[i].id === id) return SHIRIT_NGJYRAT[i];
+  return SHIRIT_NGJYRAT[0];
+}
+function trashesiaShirititCil() {
+  var n = Number(CIL.shiritTrashesi);
+  for (var i = 0; i < SHIRIT_TRASHESE.length; i++) if (SHIRIT_TRASHESE[i] === n) return n;
+  return 5;
+}
+function madhesiaEmraveLiveCil() {
+  var i = Number(CIL.madhesiaEmraveLive);
+  return MADHESITE_EMRAVE_LIVE[i] || MADHESITE_EMRAVE_LIVE[0];
+}
+function parametratPamjesLive() {
+  var m = madhesiaEmraveLiveCil(), h = trashesiaShirititCil();
+  return { madh: m, hShirit: h, ngjyraShirit: ngjyraShirititCil().ng, hKat: m.hKat, hKanal: m.hKanal + Math.max(0, h - 5) };
+}
+function zbatoPamjetLive(rivizato) {
+  if (typeof UI === "undefined" || !UI) return;
+  var p = parametratPamjesLive(), l = [[UI.lKat, p.hKat], [UI.vKat, p.hKat], [UI.sKat, p.hKat], [UI.zKat, p.hKat], [UI.lKan, p.hKanal], [UI.zLista, p.hKanal]];
+  for (var i = 0; i < l.length; i++) if (l[i][0]) { l[i][0].h = l[i][1]; if (rivizato) l[i][0].vizato(); }
+}
 function ruajCil() { for (var k in CIL) LS.set(k, CIL[k]); }
 
 // ------------------------------------------------------------------ rrjeti
@@ -738,15 +798,15 @@ function tekstGuida() {
 
 // ------------------------------------------------------------------ ID e TV-së dhe paneli i administratorit
 function idPajisjes() {
+  // ID-ja e ruajtur bëhet kanonike; mos e zëvendëso me MAC-un e Wi-Fi/Ethernet pas nisjes.
+  var ruajtur = LS.get("pajisja_id", "");
+  if (ruajtur) return ruajtur;
   var mac = "";
   try { if (window.webapis && webapis.network && webapis.network.getMac) mac = webapis.network.getMac() || ""; } catch (e) {}
   mac = String(mac).toUpperCase().replace(/[^0-9A-F]/g, "");
-  if (mac.length === 12 && !/^0+$/.test(mac)) { mac = mac.match(/../g).join(":"); if (LS.get("pajisja_id", "") !== mac) LS.set("pajisja_id", mac); return mac; }
-  var id = LS.get("pajisja_id", "");
-  if (!id) {   // pa MAC (p.sh. versioni i vjetër pa leje): ID e rastësishme në formë MAC-u, që s'ndryshon më
-    id = "02"; for (var i = 0; i < 5; i++) id += ":" + ("0" + Math.floor(Math.random() * 256).toString(16)).slice(-2);
-    id = id.toUpperCase(); LS.set("pajisja_id", id);
-  }
+  if (mac.length === 12 && !/^0+$/.test(mac)) { mac = mac.match(/../g).join(":"); LS.set("pajisja_id", mac); return mac; }
+  var id = "02"; for (var i = 0; i < 5; i++) id += ":" + ("0" + Math.floor(Math.random() * 256).toString(16)).slice(-2);
+  id = id.toUpperCase(); LS.set("pajisja_id", id);
   return id;
 }
 function celesiPajisjes() {
@@ -1129,27 +1189,30 @@ function epgPer(it) {
   l = l.filter(function (p) { return p.mb > t; });
   return { tani: l[0] && l[0].fil <= t ? l[0] : null, pastaj: l[0] && l[0].fil > t ? l[0] : l[1] || null, lista: l };
 }
+// Shenja LIVE zë hapësirë në rreshtin flex. Rezervohet i njëjti vend edhe kur është e fshehur,
+// që gjerësia e shiritit .shirit-epg të mos ndryshojë kur kalohet kanali që po luhet.
 function rreshtKanal(it, i, fokus, zgj) {
   if (it.nd) return rreshtNgjarje(it, fokus, zgj);
-  var e = epgPer(it), dyte = "", luan = S.luan && S.luan.it && S.luan.it.k === it.k;
+  var p = parametratPamjesLive(), e = epgPer(it), dyte = "", luan = S.luan && S.luan.it && S.luan.it.k === it.k;
   if (it.film) dyte = '<div class="dyte">' + T("🎬 Film") + ((LS.get("poz_" + celesListe(), {})[it.k] || 0) ? " · ⏯ " + kohe(LS.get("poz_" + celesListe(), {})[it.k]) : "") + "</div>";
   else if (e && e.tani) {
     var pct = Math.min(100, Math.max(0, (tani() - e.tani.fil) / (e.tani.mb - e.tani.fil) * 100));
-    dyte = '<div class="dyte">' + esc(e.tani.tit) + "</div>" + '<div class="shirit-epg"><i style="width:' + pct.toFixed(0) + '%"></i></div>';
+    dyte = '<div class="dyte">' + esc(e.tani.tit) + "</div>" + '<div class="shirit-epg" style="height:' + p.hShirit + 'px"><i style="width:' + pct.toFixed(0) + '%;' + (p.ngjyraShirit ? 'background:' + p.ngjyraShirit + ';' : '') + '"></i></div>';
   }
   var rf = RF && RF.k === it.k;   // ↕ kanali që po lëviz te të preferuarat
-  return '<div class="rresht' + (rf ? " rf" : fokus ? " fokus" : "") + (zgj ? " zgjedhur" : "") + (luan ? " luan" : "") + '">' +
+  return '<div class="rresht' + (rf ? " rf" : fokus ? " fokus" : "") + (zgj ? " zgjedhur" : "") + (luan ? " luan" : "") + '" style="height:' + p.hKanal + 'px">' +
     '<div class="nr">' + it.num + "</div>" + logoHtml(it.emri, it.logo, "logo-v") +
-    '<div class="tekst"><div class="emri">' + esc(it.emri) + "</div>" + dyte + "</div>" +
-    (luan ? '<div class="live-shenje">● LIVE</div>' : "") + (rf ? '<div class="rf-shigj">▲▼</div>' : S.fav[it.k] ? '<div class="yll">★</div>' : "") + "</div>";
+    '<div class="tekst"><div class="emri" style="font-size:' + p.madh.kanal + 'px">' + esc(it.emri) + "</div>" + dyte + "</div>" +
+    (luan ? '<div class="live-shenje">● LIVE</div>' : '<div class="live-shenje" style="visibility:hidden" aria-hidden="true">● LIVE</div>') +
+    (rf ? '<div class="rf-shigj">▲▼</div>' : S.fav[it.k] ? '<div class="yll">★</div>' : "") + "</div>";
 }
 var KAT_LOGO = { "*": "++kall", fav: "++kfav", hist: "++khist", nd: "++knd" };
 function rreshtKat(k, i, fokus, zgj) {
-  var lg = KAT_LOGO[k.id] ? pkLogoUrl(KAT_LOGO[k.id]) : /^pk_/.test(k.id) ? pkLogoKat(k.id.slice(3)) : "";   // emoji → logoja nga paneli (kur ka)
+  var p = parametratPamjesLive(), lg = KAT_LOGO[k.id] ? pkLogoUrl(KAT_LOGO[k.id]) : /^pk_/.test(k.id) ? pkLogoKat(k.id.slice(3)) : "";   // emoji → logoja nga paneli (kur ka)
   var vetem = lg && katUi(k.id).pe;   // „vetëm logo”: pa emër (kur logoja s'hapet, del emri)
   var em = lg ? '<img class="kat-logo' + (vetem ? " vetem" : "") + '" src="' + esc(lg) + '" data-e="' + esc(k.emri) + '" onerror="this.parentNode.textContent=this.getAttribute(\'data-e\')">' +
     (vetem ? "" : esc(k.emri.replace(/^[^\wÀ-ž]+\s*/, ""))) : esc(k.emri);
-  return '<div class="rresht' + (fokus ? " fokus" : "") + (zgj ? " zgjedhur" : "") + '"><div class="tekst"><div class="emri">' + em +
+  return '<div class="rresht' + (fokus ? " fokus" : "") + (zgj ? " zgjedhur" : "") + '" style="height:' + p.hKat + 'px"><div class="tekst"><div class="emri" style="font-size:' + p.madh.kat + 'px">' + em +
     "</div></div>" + (k.n != null ? '<div class="numer-kat">' + k.n + "</div>" : "") + "</div>";
 }
 function karte(it) {
@@ -2420,70 +2483,146 @@ function kerko(q) {
 }
 
 // ---- CILËSIMET
-function rreshtatCil() {
+function rreshtatCilGjitha() {
   var l = S.listat[S.aktive] || {};
   var rr = [
-    { t: T("📺 ID e këtij TV"), v: idPajisjes(), d: T("Çelësi: ") + celesiPajisjes() + T(" · jepja administratorit"), f: function () { njofto(T("Duke pyetur panelin…")); pyetPanelin(); setTimeout(vizatoCil, 3000); } },
-    { t: T("📋 Lista aktive"), v: (l.paneli ? "🔒 " : "") + (l.emri || "—"), f: zgjidhListen },
+    { grup: "listat", t: T("📺 ID e këtij TV"), v: idPajisjes(), d: T("Çelësi: ") + celesiPajisjes() + T(" · jepja administratorit"), f: function () { njofto(T("Duke pyetur panelin…")); pyetPanelin(); setTimeout(vizatoCil, 3000); } },
+    { grup: "listat", t: T("📋 Lista aktive"), v: (l.paneli ? "🔒 " : "") + (l.emri || "—"), f: zgjidhListen },
   ].concat(LEJO_SHTIM ? [
-    { t: T("➕ Shto listë të re"), f: function () { hapForme(-1); } },
-    { t: T("✏️ Ndrysho listën aktive"), f: function () { hapForme(S.aktive); } }] : []).concat([
-    { t: T("🗑️ Fshi listën aktive"), f: fshiListen },
-    { t: T("🔄 Rifresko kanalet"), f: function () { ngarkoListen(); } },
-    { t: T("📅 Guida (EPG)"), v: tekstGuida(), d: GX.urls.length ? GX.urls.map(emerEpg).join(", ") + (GX.gabim ? " · ⚠️ " + GX.gabim : "") + T(" · OK: rifresko") : (LEJO_SHTIM ? T("Shto linkun te „Ndrysho listën aktive“ (p.sh. AL)") : T("Guidën e cakton administratori te paneli")),
+    { grup: "listat", t: T("➕ Shto listë të re"), f: function () { hapForme(-1); } },
+    { grup: "listat", t: T("✏️ Ndrysho listën aktive"), f: function () { hapForme(S.aktive); } }] : []).concat([
+    { grup: "listat", t: T("🗑️ Fshi listën aktive"), f: fshiListen },
+    { grup: "listat", t: T("🔄 Rifresko kanalet"), f: function () { ngarkoListen(); } },
+    { grup: "listat", t: T("📅 Guida (EPG)"), v: tekstGuida(), d: GX.urls.length ? GX.urls.map(emerEpg).join(", ") + (GX.gabim ? " · ⚠️ " + GX.gabim : "") + T(" · OK: rifresko") : (LEJO_SHTIM ? T("Shto linkun te „Ndrysho listën aktive“ (p.sh. AL)") : T("Guidën e cakton administratori te paneli")),
       f: function () { if (!GX.urls.length) return hapForme(S.aktive); njofto(T("Duke shkarkuar guidën…")); nisGuiden(true); vizatoCil(); } },
-    { t: T("🎚️ Formati i kanaleve live"), v: { auto: T("Automatik"), ts: "TS", m3u8: "HLS" }[CIL.formati], d: T("Nëse kanalet ngecin ose s'hapen, provo formatin tjetër"),
+    { grup: "live", t: T("🎨 Ngjyra e shiritit të programit"), v: T(ngjyraShirititCil().t), d: T("OK: kalo mes 7 ngjyrave"),
+      f: function () { var i = SHIRIT_NGJYRAT.indexOf(ngjyraShirititCil()); CIL.shiritNgjyra = SHIRIT_NGJYRAT[(i + 1) % SHIRIT_NGJYRAT.length].id; ruajCil(); zbatoPamjetLive(true); vizatoCil(); } },
+    { grup: "live", t: T("📏 Trashësia e shiritit të programit"), v: trashesiaShirititCil() + " px", d: T("OK: 5, 8 ose 12 px"),
+      f: function () { var i = SHIRIT_TRASHESE.indexOf(trashesiaShirititCil()); CIL.shiritTrashesi = SHIRIT_TRASHESE[(i + 1) % SHIRIT_TRASHESE.length]; ruajCil(); zbatoPamjetLive(true); vizatoCil(); } },
+    { grup: "live", t: T("🔎 Madhësia e emrave të kategorive dhe kanaleve"), v: T(madhesiaEmraveLiveCil().t), d: T("OK: normale → të mëdha → shumë të mëdha"),
+      f: function () { CIL.madhesiaEmraveLive = (madhesiaEmraveLiveCil().id + 1) % MADHESITE_EMRAVE_LIVE.length; ruajCil(); zbatoPamjetLive(true); vizatoCil(); } },
+    { grup: "figura", t: T("🎚️ Formati i kanaleve live"), v: { auto: T("Automatik"), ts: "TS", m3u8: "HLS" }[CIL.formati], d: T("Nëse kanalet ngecin ose s'hapen, provo formatin tjetër"),
       f: function () { CIL.formati = { auto: "ts", ts: "m3u8", m3u8: "auto" }[CIL.formati]; ruajCil(); vizatoCil(); } },
-    { t: T("🖼️ Formati i figurës"), v: figura(CIL.figura).t, d: T("Për të gjitha kanalet. Për një kanal të vetëm: shtyp ▶ kur je në ekran të plotë"),
+    { grup: "figura", t: T("🖼️ Formati i figurës"), v: figura(CIL.figura).t, d: T("Për të gjitha kanalet. Për një kanal të vetëm: shtyp ▶ kur je në ekran të plotë"),
       f: function () { var i = FIGURAT.indexOf(figura(CIL.figura)); CIL.figura = FIGURAT[(i + 1) % FIGURAT.length].id; ruajCil(); vizatoCil(); } },
-    { t: T("🧪 Testo kutinë e videos"), samsung: 1, v: CIL.kutia ? T("Prova ") + (provaKutiaNr(CIL.kutia) + 1) : T("Standarde"),
+    { grup: "figura", t: T("🧪 Testo kutinë e videos"), samsung: 1, v: CIL.kutia ? T("Prova ") + (provaKutiaNr(CIL.kutia) + 1) : T("Standarde"),
       d: T("Nëse figura s'del te kutia e vogël (zëri po): provo mënyrat një nga një"), f: testoKutine },
-    { t: T("📐 Shkalla e videos"), samsung: 1, v: CIL.shkalla == 2 ? "×2" : CIL.shkalla == 1.5 ? "×1.5" : T("Normale"),
+    { grup: "figura", t: T("📐 Shkalla e videos"), samsung: 1, v: CIL.shkalla == 2 ? "×2" : CIL.shkalla == 1.5 ? "×1.5" : T("Normale"),
       d: T("VETËM nëse video del gabim ose s'duket (Samsung 4K 2020): provo ×2"),
       f: function () { CIL.shkalla = CIL.shkalla == 1 ? 2 : CIL.shkalla == 2 ? 1.5 : 1; ruajCil(); if (NE_TV && L.luan()) L._rectAV(); vizatoCil();
         njofto(T("📐 Shkalla e videos: ") + (CIL.shkalla == 1 ? T("Normale") : "×" + CIL.shkalla) + T(" · kthehu te Live dhe shiko kutinë"), 4000); } },
-    { t: T("⏭ Pas mbarimit të filmit"), v: T(PAS_EMRAT[CIL.pasFilmit] || PAS_EMRAT.ndalo),
+    { grup: "filma", t: T("⏭ Pas mbarimit të filmit"), v: T(PAS_EMRAT[CIL.pasFilmit] || PAS_EMRAT.ndalo),
       d: T("Ndalo: kthehet te filmat · Filmi tjetër: nis vetë filmin pasardhës të kategorisë · Përsërite: e nis përsëri. Mund ta ndryshosh edhe te faqja e filmit"),
       f: function () { CIL.pasFilmit = pasRendi(CIL.pasFilmit); ruajCil(); vizatoCil(); } },
-    { t: T("⏰ Kujtesat"), v: String(kujtesat().length), d: T("Programet e shënuara me ✓ te guida: kanali hapet vetë kur fillojnë"), f: menaxhoKujtesat },
-    { t: T("🏆 Njoftimet e sportit"), nd: 1, v: ndeshjetNdezur() ? T("Po") : T("Jo"), d: T("Ndeshjet dhe garat e rëndësishme në cep të ekranit, kur e ke kanalin në listë"),
+    { grup: "njoftime", t: T("⏰ Kujtesat"), v: String(kujtesat().length), d: T("Programet e shënuara me ✓ te guida: kanali hapet vetë kur fillojnë"), f: menaxhoKujtesat },
+    { grup: "njoftime", t: T("🏆 Njoftimet e sportit"), nd: 1, v: ndeshjetNdezur() ? T("Po") : T("Jo"), d: T("Ndeshjet dhe garat e rëndësishme në cep të ekranit, kur e ke kanalin në listë"),
       f: function () { LS.set("ndeshjet_njoftim", !ndeshjetNdezur()); if (!ndeshjetNdezur()) mbyllNdeshjen(); vizatoCil(); } },
-    { t: T("🔞 Kategoritë për të rritur"), v: CIL.fshihTeRritur ? T("Të fshehura") : T("Të dukshme"),
+    { grup: "filma", t: T("🔞 Kategoritë për të rritur"), v: CIL.fshihTeRritur ? T("Të fshehura") : T("Të dukshme"),
       f: function () { CIL.fshihTeRritur = !CIL.fshihTeRritur; ruajCil(); ngarkoListen(); } },
-    { t: T("⬇️ Kontrollo për përditësim"), v: VERSIONI + (versioniKeq() ? " · ⚠️ " + versioniKeq() + T(" s'u hap") : ""), f: kontrolloPerditesim },
-    { t: T("▶️ Kur hapet: nis kanalin e fundit"), v: CIL.nisFundit ? T("Po") : T("Jo"), f: function () { CIL.nisFundit = !CIL.nisFundit; ruajCil(); vizatoCil(); } },
-    { t: "🌐 Gjuha / Language", v: GJ === "en" ? "English" : "Shqip", d: T("Ndryshon gjuhën e aplikacionit (rihapet)"), f: ndryshoGjuhen },
-    { t: T("ℹ️ Rreth aplikacionit"), v: "TMDB", d: T("Përshkrimet, posterat dhe aktorët e filmave vijnë nga TMDB"), f: rrethApp }
+    { grup: "about", t: T("⬇️ Kontrollo për përditësim"), v: VERSIONI + (versioniKeq() ? " · ⚠️ " + versioniKeq() + T(" s'u hap") : ""), f: kontrolloPerditesim },
+    { grup: "app", t: T("▶️ Kur hapet: nis kanalin e fundit"), v: CIL.nisFundit ? T("Po") : T("Jo"), f: function () { CIL.nisFundit = !CIL.nisFundit; ruajCil(); vizatoCil(); } },
+    { grup: "app", t: "🌐 Gjuha / Language", v: GJ === "en" ? "English" : "Shqip", d: T("Ndryshon gjuhën e aplikacionit (rihapet)"), f: ndryshoGjuhen },
+    { grup: "about", t: T("ℹ️ Rreth aplikacionit"), v: "TMDB", d: T("Përshkrimet, posterat dhe aktorët e filmave vijnë nga TMDB"), f: rrethApp }
   ]);
-  if (window.SNOW_ANDROID) rr.splice(rr.length - 1, 0, { t: T("⌨️ Tastiera në ekran"), v: T(TS_EMRAT[LS.get("tastiera", "auto")] || TS_EMRAT.auto), d: T("Nëse tastiera e Android TV mbyllet vetë, zgjidh Snow"),
+  if (window.SNOW_ANDROID) rr.splice(rr.length - 1, 0, { grup: "app", t: T("⌨️ Tastiera në ekran"), v: T(TS_EMRAT[LS.get("tastiera", "auto")] || TS_EMRAT.auto), d: T("Nëse tastiera e Android TV mbyllet vetë, zgjidh Snow"),
     f: function () { var r = ["auto", "snow", "sistemi"]; LS.set("tastiera", r[(r.indexOf(LS.get("tastiera", "auto")) + 1) % 3]); vizatoCil(); } });
   if (ND.m === "fik") rr = rr.filter(function (r) { return !r.nd; });   // administratori i ka fikur për të gjithë
   // Android (ExoPlayer) s'ka nevojë për rregullimet e AVPlay të Samsung-ut
   return window.SNOW_ANDROID ? rr.filter(function (r) { return !r.samsung; }) : rr;
 }
+var CIL_GRUPE = [
+  { id: "listat", t: "📋 Listat dhe guida", d: "ID e TV-së, listat aktive, rifreskimi dhe guida e programeve" },
+  { id: "figura", t: "🖼️ Figura dhe video", d: "Formati i kanalit dhe rregullimet e videos" },
+  { id: "live", t: "📺 Pamja e listës Live", d: "Shiriti i programit dhe madhësia e shkrimit në listë" },
+  { id: "filma", t: "🎬 Filma dhe përmbajtja", d: "Sjellja pas filmit dhe kategoritë për të rritur" },
+  { id: "njoftime", t: "🔔 Njoftime dhe kujtesa", d: "Kujtesat e programeve dhe njoftimet sportive" },
+  { id: "app", t: "⚙️ Sjellja e aplikacionit", d: "Nisja, gjuha dhe tastiera" },
+  { id: "about", t: "ℹ️ Rreth aplikacionit", d: "Versioni, të dhënat dhe përditësimet" }
+];
+var CIL_NAV = { kat: "", rootI: 0, poz: {} };
+function cilesimGrupi(id) { for (var i = 0; i < CIL_GRUPE.length; i++) if (CIL_GRUPE[i].id === id) return CIL_GRUPE[i]; return null; }
+function hapCilGrup(id) {
+  if (UI.cLista) CIL_NAV.rootI = UI.cLista.i;
+  CIL_NAV.kat = id;
+  if (CIL_NAV.poz[id] == null) CIL_NAV.poz[id] = 0;
+  vizatoCil();
+}
+function kthehuCilRoot() {
+  if (!CIL_NAV.kat) return false;
+  CIL_NAV.poz[CIL_NAV.kat] = UI.cLista.i;
+  CIL_NAV.kat = "";
+  vizatoCil();
+  return true;
+}
+function fokusoCilesimin(r, i) {
+  if (CIL_NAV.kat) CIL_NAV.poz[CIL_NAV.kat] = i;
+  else CIL_NAV.rootI = i;
+  vizatoCilInfo();
+}
+function rreshtatCil() {
+  var rr = rreshtatCilGjitha();
+  if (CIL_NAV.kat) return rr.filter(function (r) { return r.grup === CIL_NAV.kat; });
+  return CIL_GRUPE.filter(function (g) {
+    for (var i = 0; i < rr.length; i++) if (rr[i].grup === g.id) return true;
+    return false;
+  }).map(function (g) {
+    return { t: T(g.t), d: T(g.d), v: "›", f: function () { hapCilGrup(g.id); } };
+  });
+}
+
 var TMDB_LOGO = "data:image/png;base64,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";   // 462×60, logoja zyrtare (pa ndryshime)
 function rrethApp() {
   dialog("<b>Snow IPTV</b> " + esc(VERSIONI) + "<br><br><img src=\"" + TMDB_LOGO + "\" width=\"231\" height=\"30\" style=\"width:231px;height:30px\" alt=\"TMDB\"><br><br>" +
     "<small>This product uses the TMDB API but is not endorsed or certified by TMDB.<br>" +
     T("Përshkrimet, posterat dhe aktorët e filmave vijnë nga TMDB (themoviedb.org).") + "</small>", [{ t: T("Mbyll") }]);
 }
-function vizatoCil() {
-  var i = UI.cLista.i; UI.cLista.vendos(rreshtatCil(), i);
+function infoRrethCil(row) {
   var nga = window.MI_BURIMI && window.MI_BURIMI.nga === "github" ? T("përditësuar nga GitHub") : T("versioni i instaluar");
-  var inf = S.burim && S.burim.info && S.burim.info.user_info, h = "<h2>Snow IPTV " + VERSIONI + "</h2><div style='margin:-6px 0 14px;font-size:20px'>" + nga + "</div>";
+  var inf = S.burim && S.burim.info && S.burim.info.user_info;
+  var h = "<h2>Snow IPTV " + esc(VERSIONI) + "</h2><div style='margin:-6px 0 14px;font-size:20px'>" + esc(nga) + "</div>";
+  h += "<div style='background:#1c2333;border-radius:12px;padding:14px 18px;margin:0 0 14px'><b>" + esc(T("Përditësimet")) + "</b><br>" +
+    esc(T("Për të kërkuar versionin e fundit, zgjidh „Kontrollo për përditësim“ në këtë nënfaqe.")) + "</div>";
   if (versioniKeq()) { var ars = ""; try { ars = localStorage.getItem("mi_kodi_arsye") || ""; } catch (e) {}
-    h += T("<div style='margin:-4px 0 14px;font-size:20px;color:#ff9f43;color:var(--theks2)'>⚠️ Versioni ") + esc(versioniKeq()) + T(" s'u hap në këtë pajisje") + (ars ? " (" + esc(perktheNgarkuesin(ars)) + ")" : "") + T(". „Kontrollo për përditësim” e provon përsëri.</div>"); }
+    h += "<div style='margin:-4px 0 14px;font-size:20px;color:#ff9f43;color:var(--theks2)'>⚠️ " + esc(T("Versioni")) + " " + esc(versioniKeq()) + " " + esc(T("s'u hap në këtë pajisje")) + (ars ? " (" + esc(perktheNgarkuesin(ars)) + ")" : "") + ".</div>"; }
   if (inf) {
     var exp = inf.exp_date && +inf.exp_date ? new Date(+inf.exp_date * 1000).toLocaleDateString(GJ === "en" ? "en-GB" : "sq-AL") : T("pa afat");
-    h += T("Llogaria: <b>") + esc(inf.username) + T("</b><br>Statusi: <b>") + esc(inf.status || "") + T("</b><br>Skadon: <b>") + esc(exp) + T("</b><br>Lidhje njëkohësisht: <b>") + esc(inf.max_connections || "?") + "</b><br>";
+    h += esc(T("Llogaria")) + ": <b>" + esc(inf.username) + "</b><br>" + esc(T("Statusi")) + ": <b>" + esc(inf.status || "") + "</b><br>" + esc(T("Skadon")) + ": <b>" + esc(exp) + "</b><br>" + esc(T("Lidhje njëkohësisht")) + ": <b>" + esc(inf.max_connections || "?") + "</b><br>";
   }
-  h += T("<div style='background:#1c2333;border-radius:12px;padding:14px 18px;margin:0 0 14px'>📺 ID e TV-së: <b style='font-size:30px;letter-spacing:1px'>") + esc(idPajisjes()) +
-    T("</b><br>Çelësi: <b style='font-size:26px'>") + esc(celesiPajisjes()) + T("</b><br>Paneli: ") +
-    (PN.lidhur ? T("✅ i lidhur") + (PN.emri ? " · <b>" + esc(PN.emri) + "</b>" : "") + (PN.prot === "https" ? T(" · 🔒 HTTPS") : adresaHttps() && PN.httpsGab ? T(" · HTTP (HTTPS s'u lidh)") : "") : PN.gabimi ? "⚠️ " + esc(PN.gabimi) : T("duke u lidhur…")) + "</div>";
-  h += T("Kanale: <b>") + S.live.length + T("</b> · Filma: <b>") + (S.vodPrit ? "–" : S.vod.length) + T("</b> · Seriale: <b>") + (S.serPrit ? "–" : S.ser.length) + "</b>";
-  if (GX.urls.length) h += T("<br>Guida: <b>") + esc(tekstGuida()) + "</b>" + (GX.koha ? " · " + ora(GX.koha) : "");
-  h += T("<br><br><b>Telekomanda</b><br>▲▼◀▶ lëviz · OK zgjidh · Mbaj OK: ⭐ të preferuarat<br>CH+/CH−: faqja e listës (në ekran të plotë: kanali tjetër) · Numrat: shko te kanali<br>🔴 Listat · 🟢 Guida e plotë · 🟡 Formati i figurës · 🔵 Grupet e kanaleve<br>Back: kthehu");
-  $("#c-info").innerHTML = h;
+  h += "<div style='background:#1c2333;border-radius:12px;padding:14px 18px;margin:0 0 14px'>📺 ID e TV-së: <b style='font-size:30px;letter-spacing:1px'>" + esc(idPajisjes()) +
+    "</b><br>Çelësi: <b style='font-size:26px'>" + esc(celesiPajisjes()) + "</b><br>" + esc(T("Paneli")) + ": " +
+    (PN.lidhur ? esc(T("✅ i lidhur")) + (PN.emri ? " · <b>" + esc(PN.emri) + "</b>" : "") + (PN.prot === "https" ? esc(T(" · 🔒 HTTPS")) : adresaHttps() && PN.httpsGab ? esc(T(" · HTTP (HTTPS s'u lidh)")) : "") : PN.gabimi ? "⚠️ " + esc(PN.gabimi) : esc(T("duke u lidhur…"))) + "</div>";
+  h += esc(T("Kanale")) + ": <b>" + S.live.length + "</b> · " + esc(T("Filma")) + ": <b>" + (S.vodPrit ? "–" : S.vod.length) + "</b> · " + esc(T("Seriale")) + ": <b>" + (S.serPrit ? "–" : S.ser.length) + "</b>";
+  if (GX.urls.length) h += "<br>" + esc(T("Guida")) + ": <b>" + esc(tekstGuida()) + "</b>" + (GX.koha ? " · " + ora(GX.koha) : "");
+  if (row) h += "<hr><h3>" + esc(row.t) + "</h3>" + (row.d ? "<div>" + esc(row.d) + "</div>" : "");
+  return h;
+}
+function vizatoCilInfo() {
+  var panel = $("#c-info"), row = UI.cLista && UI.cLista.tani(), grup = CIL_NAV.kat && cilesimGrupi(CIL_NAV.kat), h = "";
+  if (!CIL_NAV.kat) {
+    h = "<h2>" + esc(row ? row.t : T("⚙️ Cilësimet")) + "</h2>" + (row && row.d ? "<div>" + esc(row.d) + "</div>" : "") +
+      "<div style='margin-top:24px;padding:16px 18px;background:#1c2333;border-radius:12px'>" + esc(T("Zgjidh kategorinë dhe shtyp OK. Back kthehet te skedat.")) + "</div>";
+  } else if (CIL_NAV.kat === "about") {
+    h = infoRrethCil(row);
+  } else {
+    h = "<h2>" + esc(T(grup ? grup.t : "⚙️ Cilësimet")) + "</h2>" + (grup ? "<div style='margin-bottom:20px;color:#8e97ab;color:var(--zbehte)'>" + esc(T(grup.d)) + "</div>" : "");
+    if (row) {
+      h += "<div style='padding:16px 18px;background:#1c2333;border-radius:12px'><b style='color:#eef1f7;color:var(--tekst)'>" + esc(row.t) + "</b>";
+      if (row.v != null) h += "<div style='margin-top:10px;font-size:28px;color:#33b5f0;color:var(--theks)'>" + esc(row.v) + "</div>";
+      if (row.d) h += "<div style='margin-top:12px'>" + esc(row.d) + "</div>";
+      h += "</div>";
+    }
+    h += "<div style='margin-top:24px;color:#8e97ab;color:var(--zbehte)'>" + esc(T("Shtyp Back për t’u kthyer te kategoritë.")) + "</div>";
+  }
+  panel.innerHTML = h;
+}
+function vizatoCil() {
+  var rr = rreshtatCil(), i = CIL_NAV.kat ? (CIL_NAV.poz[CIL_NAV.kat] || 0) : CIL_NAV.rootI;
+  i = Math.max(0, Math.min(i, rr.length - 1));
+  if (CIL_NAV.kat) CIL_NAV.poz[CIL_NAV.kat] = i; else CIL_NAV.rootI = i;
+  UI.cLista.vendos(rr, i);
+  var grup = CIL_NAV.kat && cilesimGrupi(CIL_NAV.kat);
+  $("#c-titull").textContent = grup ? T(grup.t) : T("⚙️ Cilësimet");
+  vizatoCilInfo();
 }
 // ------------------------------------------------------------------ butonat me ngjyra (🔴 listat · 🟢 guida · 🟡 formati · 🔵 grupet)
 var LEGJENDA = "<span class='ngj'><i class='ng ng-k'></i>" + T("Listat") + "</span><span class='ngj'><i class='ng ng-j'></i>" + T("Guida") + "</span>" +
@@ -3639,7 +3778,7 @@ function tastCil(k) {
   if (k === K.LART) { if (!UI.cLista.leviz(-1)) vendosZone("tabet"); }
   else if (k === K.POSHTE) UI.cLista.leviz(1);
   else if (k === K.OK) { var r = UI.cLista.tani(); if (r && r.f) r.f(); }
-  else if (k === K.PRAPA) vendosZone("tabet");
+  else if (k === K.PRAPA) { if (!kthehuCilRoot()) vendosZone("tabet"); }
 }
 function tastForme(k) {
   var f = fushatForme(), z = f[FM.fokus];
@@ -3927,13 +4066,14 @@ function nis() {
   UI.dSez = new Lista($("#d-sez"), { h: 64, render: rreshtThjeshte });
   UI.dEp = new Lista($("#d-ep"), { h: 76, render: rreshtThjeshte });
   UI.kLista = new Lista($("#k-lista"), { h: 76, render: rreshtThjeshte, bosh: T("Shkruaj diçka për të kërkuar.") });
-  UI.cLista = new Lista($("#c-lista"), { h: 76, render: rreshtThjeshte });
+  UI.cLista = new Lista($("#c-lista"), { h: 76, render: rreshtThjeshte, onFocus: fokusoCilesimin });
   UI.zLista = new Lista($("#z-lista"), { h: 76, faqe: true, render: rreshtKanal });
   (function () { var z = $("#zap"); if (!z || $("#zk")) return;
     var d = document.createElement("div"); d.id = "zk"; d.className = "kat fsh";
     d.innerHTML = '<div class="kol-titull">' + esc(T("Kategoritë")) + '</div><div id="zk-lista" class="vl"></div>';
     z.parentNode.insertBefore(d, z.nextSibling); })();
   UI.zKat = new Lista($("#zk-lista"), { h: 64, render: rreshtKat });
+  zbatoPamjetLive(true);   // rikthen ngjyrën, trashësinë dhe madhësitë e ruajtura në këtë pajisje
   document.addEventListener("keydown", tasti);
   document.addEventListener("keyup", tastiLart);
   document.addEventListener("touchstart", prekjaFillon, { passive: true });
