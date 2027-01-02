@@ -243,3 +243,12 @@ html.pa-gap #dg-butonat.vertikal > * + * { margin-left: 0; margin-top: 20px; }
 
 /* 1.9.9: Samsung/TVIP — butonat me ngjyra duken vetëm si udhëzim (s'klikohen) */
 html.samsung #l-info .ngjyrat .ngj, html.tvip #l-info .ngjyrat .ngj { cursor: default; }
+
+
+/* Ora diskrete mbi videon në ekran të plotë (e fikshme nga cilësimet/telekomanda). */
+#ora-persistente{display:none;position:absolute;top:28px;right:38px;z-index:6;padding:8px 13px;border-radius:12px;background:rgba(0,0,0,.52);color:rgba(255,255,255,.94);font:600 30px/1.15 "Segoe UI",Arial,sans-serif;letter-spacing:.4px;font-variant-numeric:tabular-nums;pointer-events:none;box-shadow:0 2px 14px rgba(0,0,0,.2)}
+#ora-persistente.ora-cep-djathtas-lart{top:28px;right:38px;bottom:auto;left:auto}
+#ora-persistente.ora-cep-majtas-lart{top:28px;right:auto;bottom:auto;left:38px}
+#ora-persistente.ora-cep-djathtas-poshte{top:auto;right:38px;bottom:28px;left:auto}
+#ora-persistente.ora-cep-majtas-poshte{top:auto;right:auto;bottom:28px;left:38px}
+body.plote.ora-aktiv #ora-persistente{display:block}

@@ -144,7 +144,19 @@ var MADHESITE_EMRAVE_LIVE = [
   { id: 2, kat: 34, kanal: 36, hKat: 80, hKanal: 92, t: "Shumë të mëdha" }
 ];
 var CIL = { pasFilmit: LS.get("pasFilmit", "ndalo"), figura: LS.get("figura", "auto"), formati: LS.get("formati", "auto"), fshihTeRritur: LS.get("fshihTeRritur", true), nisFundit: LS.get("nisFundit", true), shkalla: LS.get("shkalla", 1), kutia: LS.get("kutia", null),
-  shiritNgjyra: LS.get("shiritNgjyra", "default"), shiritTrashesi: LS.get("shiritTrashesi", 5), madhesiaEmraveLive: LS.get("madhesiaEmraveLive", 0) };
+  shiritNgjyra: LS.get("shiritNgjyra", "default"), shiritTrashesi: LS.get("shiritTrashesi", 5), madhesiaEmraveLive: LS.get("madhesiaEmraveLive", 0),
+  oraEkrani: LS.get("oraEkrani", true), oraCepi: LS.get("oraCepi", "djathtas-lart") };
+var ORA_CEPE = [
+  { id: "djathtas-lart", t: "Djathtas lart" },
+  { id: "majtas-lart", t: "Majtas lart" },
+  { id: "djathtas-poshte", t: "Djathtas poshtë" },
+  { id: "majtas-poshte", t: "Majtas poshtë" }
+];
+function oraCepiTani() {
+  var id = String(CIL && CIL.oraCepi || "djathtas-lart");
+  for (var i = 0; i < ORA_CEPE.length; i++) if (ORA_CEPE[i].id === id) return ORA_CEPE[i];
+  return ORA_CEPE[0];
+}
 function ngjyraShirititCil() {
   var id = String(CIL.shiritNgjyra || "default");
   for (var i = 0; i < SHIRIT_NGJYRAT.length; i++) if (SHIRIT_NGJYRAT[i].id === id) return SHIRIT_NGJYRAT[i];
@@ -1297,6 +1309,9 @@ var L = {
     var av = webapis.avplay, self = this, id = ++this._nr;
     try {
       av.open(url);
+      if (this.live && typeof av.setBufferingParam === "function") {
+        try { av.setBufferingParam("PLAYER_BUFFER_FOR_PLAY", "PLAYER_BUFFER_SIZE_IN_SECOND", 5); } catch (e) {}
+      }
       av.setListener({
         onbufferingstart: function () { if (id === self._nr) ngarkim(true); },
         onbufferingcomplete: function () { if (id === self._nr) ngarkim(false); },
@@ -2045,6 +2060,7 @@ function infoKanaliPaUI(it) {
 var osdTimer = null;
 function hyrPlote() {
   document.body.classList.add("plote");
+  vizatoOraPersistente();
   L.vendosRect([0, 0, 1920, 1080]);
   gabimVideo(!$("#gabimV").classList.contains("fsh"), $("#gabimV").innerHTML);
   if (S.luan.lloji === "live") osdLive(true); else osdVod(true);
@@ -2052,6 +2068,7 @@ function hyrPlote() {
 }
 function dilPlote() {
   document.body.classList.remove("plote");
+  vizatoOraPersistente();
   $("#osd").classList.add("fsh"); $("#zap").classList.add("fsh");
   if (S.luan && S.luan.lloji === "live") {
     L.vendosRect(rectKutia());
@@ -2530,6 +2547,8 @@ function rreshtatCilGjitha() {
     { grup: "filma", rid: "adult_categories", tk: "cycle", t: T("🔞 Kategoritë për të rritur"), v: CIL.fshihTeRritur ? T("Të fshehura") : T("Të dukshme"),
       f: function () { CIL.fshihTeRritur = !CIL.fshihTeRritur; ruajCil(); ngarkoListen(); } },
     { grup: "about", rid: "app_update", tk: "open", t: T("⬇️ Kontrollo për përditësim"), v: VERSIONI + (versioniKeq() ? " · ⚠️ " + versioniKeq() + T(" s'u hap") : ""), f: kontrolloPerditesim },
+    { grup: "app", rid: "clock_overlay", tk: "cycle", t: T("🕒 Ora në cep të ekranit"), v: CIL.oraEkrani ? T("Po") : T("Jo"), d: T("Shfaq orën mbi videon kur kanali është në ekran të plotë"), f: function () { CIL.oraEkrani = !CIL.oraEkrani; ruajCil(); vizatoOraPersistente(); vizatoCil(); } },
+    { grup: "app", rid: "clock_corner", tk: "cycle", t: T("📍 Cepi i orës"), v: T(oraCepiTani().t), d: T("Zgjidh në cilin nga katër cepat të shfaqet ora"), f: function () { var i = 0, cur = oraCepiTani().id; for (; i < ORA_CEPE.length; i++) if (ORA_CEPE[i].id === cur) break; CIL.oraCepi = ORA_CEPE[(i + 1) % ORA_CEPE.length].id; ruajCil(); vizatoOraPersistente(); vizatoCil(); } },
     { grup: "app", rid: "start_last_channel", tk: "cycle", t: T("▶️ Kur hapet: nis kanalin e fundit"), v: CIL.nisFundit ? T("Po") : T("Jo"), f: function () { CIL.nisFundit = !CIL.nisFundit; ruajCil(); vizatoCil(); } },
     { grup: "app", rid: "language", tk: "open", t: "🌐 Gjuha / Language", v: GJ === "en" ? "English" : "Shqip", d: T("Ndryshon gjuhën e aplikacionit (rihapet)"), f: ndryshoGjuhen },
     { grup: "about", rid: "about", tk: "open", t: T("ℹ️ Rreth aplikacionit"), v: "TMDB", d: T("Përshkrimet, posterat dhe aktorët e filmave vijnë nga TMDB"), f: rrethApp }
@@ -2546,7 +2565,7 @@ var CIL_GRUPE = [
   { id: "live", t: "📺 Pamja e listës Live", d: "Shiriti i programit dhe madhësia e shkrimit në listë" },
   { id: "filma", t: "🎬 Filma dhe përmbajtja", d: "Sjellja pas filmit dhe kategoritë për të rritur" },
   { id: "njoftime", t: "🔔 Njoftime dhe kujtesa", d: "Kujtesat e programeve dhe njoftimet sportive" },
-  { id: "app", t: "⚙️ Sjellja e aplikacionit", d: "Nisja, gjuha dhe tastiera" },
+  { id: "app", t: "⚙️ Sjellja e aplikacionit", d: "Nisja, ora në ekran, gjuha dhe tastiera" },
   { id: "about", t: "ℹ️ Rreth aplikacionit", d: "Versioni, të dhënat dhe përditësimet" }
 ];
 function tlfCilesime() {
@@ -3409,7 +3428,17 @@ function mbyllDialog(i) {
 var njTimer = null;
 function njofto(t, ms) { var n = $("#njoftim"); n.textContent = t; n.classList.remove("fsh"); clearTimeout(njTimer); njTimer = setTimeout(function () { n.classList.add("fsh"); }, ms || 2500); }
 function oraTani() { var d = new Date(); return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
-setInterval(function () { $("#ora").textContent = oraTani(); if (!$("#osd").classList.contains("fsh")) $("#o-ora").textContent = oraTani(); if (GP) vizatoGuidenPlote(); }, 15000);
+function vizatoOraPersistente() {
+  var e = $("#ora-persistente"); if (!e) return;
+  var ce = oraCepiTani().id;
+  var cepe = ["djathtas-lart", "majtas-lart", "djathtas-poshte", "majtas-poshte"];
+  for (var i = 0; i < cepe.length; i++) e.classList.remove("ora-cep-" + cepe[i]);
+  e.classList.add("ora-cep-" + ce);
+  var shfaq = !!(CIL && CIL.oraEkrani && document.body.classList.contains("plote") && S.luan);
+  if (shfaq) { e.textContent = oraTani(); document.body.classList.add("ora-aktiv"); }
+  else document.body.classList.remove("ora-aktiv");
+}
+setInterval(function () { $("#ora").textContent = oraTani(); if (!$("#osd").classList.contains("fsh")) $("#o-ora").textContent = oraTani(); vizatoOraPersistente(); if (GP) vizatoGuidenPlote(); }, 15000);
 setInterval(function () {   // OSD-ja rifreskohet ndërsa duket
   if ($("#osd").classList.contains("fsh") || !S.luan || kerkimCak != null) return;
   if (S.luan.lloji === "live") osdLive(false); else osdVod(false);
